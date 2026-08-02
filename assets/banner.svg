@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 340" width="1200" height="340" role="img" aria-label="not on my bill: a hook that says no before your coding agent spends your money">
+  <defs>
+    <clipPath id="frame"><rect width="1200" height="340" rx="18"/></clipPath>
+  </defs>
+
+  <g clip-path="url(#frame)">
+    <rect width="1200" height="340" fill="#12100E"/>
+
+    <!-- flat blocks, no gradients, nothing arty -->
+    <rect x="0" y="0" width="1200" height="14" fill="#E4572E"/>
+    <rect x="0" y="326" width="1200" height="14" fill="#E4572E"/>
+
+    <!-- the receipt -->
+    <g transform="translate(880, 58)">
+      <rect x="0" y="0" width="230" height="224" fill="#F5F1E8"/>
+      <rect x="0" y="0" width="230" height="10" fill="#E4572E"/>
+      <g fill="#12100E" font-family="ui-monospace, Menlo, monospace" font-size="15">
+        <text x="20" y="46">ci minutes</text>
+        <text x="20" y="76">used</text>
+        <text x="20" y="140" font-size="42" font-weight="700">2000</text>
+        <text x="20" y="170">of 2000</text>
+      </g>
+      <rect x="20" y="188" width="190" height="12" fill="#E4572E"/>
+      <text x="20" y="216" fill="#E4572E" font-family="ui-monospace, Menlo, monospace"
+            font-size="13" font-weight="700">rate limited</text>
+    </g>
+
+    <g font-family="Helvetica Neue, Helvetica, Arial, sans-serif">
+      <text x="72" y="132" fill="#F5F1E8" font-size="82" font-weight="800" letter-spacing="-3">not on my bill</text>
+      <text x="76" y="184" fill="#E4572E" font-size="25" font-weight="600">a hook that says no before your agent spends your money</text>
+
+      <g font-family="ui-monospace, Menlo, monospace" font-size="19" fill="#8C8578">
+        <text x="76" y="240">$ gh workflow run smoke.yml</text>
+      </g>
+      <g font-family="ui-monospace, Menlo, monospace" font-size="19" font-weight="700" fill="#E4572E">
+        <text x="76" y="278">blocked: ci-trigger</text>
+      </g>
+    </g>
+  </g>
+</svg>

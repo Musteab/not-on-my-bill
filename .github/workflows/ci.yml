@@ -1,0 +1,50 @@
+name: ci
+
+# ironic note: this workflow costs github actions minutes.
+# it is two jobs on the free tier and it is not going to run your smoke tests.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.9", "3.11", "3.13"]
+
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - run: pip install pytest
+
+      - name: The guard behaves
+        run: pytest tests -q
+
+      - name: The rules file is valid json
+        run: python -c "import json; json.load(open('rules/rules.json'))"
+
+      - name: Install and uninstall cleanly
+        run: |
+          export CLAUDE_SETTINGS="$RUNNER_TEMP/settings.json"
+          echo '{"model":"opus"}' > "$CLAUDE_SETTINGS"
+          ./install.sh
+          python -c "
+          import json, os
+          s = json.load(open(os.environ['CLAUDE_SETTINGS']))
+          assert s['model'] == 'opus', 'installer trampled an existing setting'
+          assert s['hooks']['PreToolUse'], 'hook was not installed'
+          "
+          ./install.sh --uninstall
+          python -c "
+          import json, os
+          s = json.load(open(os.environ['CLAUDE_SETTINGS']))
+          assert s['model'] == 'opus', 'uninstall trampled an existing setting'
+          assert 'hooks' not in s, 'uninstall left something behind'
+          "
