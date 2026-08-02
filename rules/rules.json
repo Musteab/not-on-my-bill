@@ -1,0 +1,89 @@
+{
+  "version": 1,
+  "rules": [
+    {
+      "id": "ci-trigger",
+      "pattern": "\\bgh\\s+(workflow\\s+run|run\\s+rerun)\\b",
+      "verdict": "deny",
+      "why": "this starts a hosted CI run, which spends minutes from your monthly allowance",
+      "story": "asked the agent not to trigger smoke tests in the deploy repo. it triggered the smoke tests. burned the whole month of Actions minutes in one afternoon, and the rest of the month was spent running the suite locally before every push."
+    },
+    {
+      "id": "force-push",
+      "pattern": "git\\s+push\\b[^;|&]*--force(?!-with-lease)",
+      "verdict": "deny",
+      "why": "plain --force overwrites whatever is on the remote, including commits you have never seen",
+      "story": "--force-with-lease is allowed. it refuses when the remote moved under you, which is the exact case that eats a colleague's afternoon."
+    },
+    {
+      "id": "push-to-default-branch",
+      "pattern": "git\\s+push\\b[^;|&]*\\b(origin\\s+)?(main|master)\\b",
+      "verdict": "ask",
+      "why": "this pushes straight to the default branch, skipping review and often triggering a deploy",
+      "story": "usually the agent meant to push a feature branch and got the argument order wrong."
+    },
+    {
+      "id": "reset-hard",
+      "pattern": "git\\s+reset\\s+(--hard|--merge)\\b",
+      "verdict": "ask",
+      "why": "this throws away uncommitted work with no undo",
+      "story": "git has a reflog for commits. it has nothing for the changes you had not committed yet."
+    },
+    {
+      "id": "git-clean",
+      "pattern": "git\\s+clean\\b[^;|&]*-[a-zA-Z]*[fd][a-zA-Z]*x",
+      "verdict": "deny",
+      "why": "-fdx deletes ignored files too, which is where your .env usually lives",
+      "story": "the local database, the uploads folder, and the only copy of the credentials. all ignored, all gone."
+    },
+    {
+      "id": "rm-rf-wide",
+      "pattern": "\\brm\\s+(-[a-zA-Z]*[rR][a-zA-Z]*f|-[a-zA-Z]*f[a-zA-Z]*[rR])\\s+(/(?=\\s|$)|~(?=\\s|$)|\\$HOME(?=\\s|$)|\\*(?=\\s|$)|\\.(?=\\s|$)|\\.\\/\\*)",
+      "verdict": "deny",
+      "why": "recursive delete pointed at your home directory, the filesystem root, or a bare glob",
+      "story": "rm -rf inside a project folder is fine. rm -rf pointed at ~ is a bad afternoon and a good story."
+    },
+    {
+      "id": "terraform-destroy",
+      "pattern": "terraform\\s+destroy\\b|terraform\\s+apply\\b[^;|&]*-auto-approve",
+      "verdict": "deny",
+      "why": "destroys or applies real infrastructure with nobody reading the plan",
+      "story": "the plan output exists so a human can read it. auto-approve is the flag that skips the human."
+    },
+    {
+      "id": "drop-table",
+      "pattern": "(?i)\\b(psql|mysql|mariadb|sqlite3|clickhouse-client|mongosh?|bq\\s+query)\\b.*\\b(drop\\s+(table|database|schema)|truncate\\s+table)\\b",
+      "verdict": "deny",
+      "why": "a destructive schema change handed to a database client, usually pointed at whichever environment was last configured",
+      "story": "this rule needs an actual db client in the command, because plain 'drop table' also appears in echo statements, migration filenames and this very sentence. a guard that fires on prose gets uninstalled."
+    },
+    {
+      "id": "kubectl-delete",
+      "pattern": "kubectl\\s+delete\\b",
+      "verdict": "ask",
+      "why": "deletes live cluster resources, and the current context might not be the one you think",
+      "story": "kubectl has no undo and no confirmation. your current context is whatever you last switched to, possibly last week."
+    },
+    {
+      "id": "publish-release",
+      "pattern": "npm\\s+publish\\b|gh\\s+release\\s+create\\b|pypi.*upload|twine\\s+upload\\b",
+      "verdict": "deny",
+      "why": "publishes to a public registry, which is close to permanent and visible to strangers immediately",
+      "story": "npm unpublish has a 72 hour window and a lot of conditions. assume you cannot take it back."
+    },
+    {
+      "id": "delete-repo",
+      "pattern": "gh\\s+repo\\s+delete\\b",
+      "verdict": "deny",
+      "why": "deletes an entire repository including its issues, stars and history",
+      "story": "there is no reason an agent needs this while writing code."
+    },
+    {
+      "id": "docker-prune-all",
+      "pattern": "docker\\s+system\\s+prune\\b[^;|&]*-a|docker\\s+volume\\s+prune\\b",
+      "verdict": "ask",
+      "why": "-a removes every unused image, and volume prune takes local database volumes with it",
+      "story": "it does free up a lot of disk. it also frees up the postgres volume you had been using since March."
+    }
+  ]
+}
